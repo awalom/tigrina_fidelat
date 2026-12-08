@@ -1,9 +1,14 @@
 import { PRIMARY_ROWS, SECONDARY_ROWS } from '../data/fidelat-data.js';
 import familyReadings from '../data/readingPractice.json' with { type: 'json' };
 
-export const LETTER_FAMILIES = [...PRIMARY_ROWS, ...SECONDARY_ROWS];
+const WORKSHEET_FAMILIES = [...PRIMARY_ROWS, ...SECONDARY_ROWS];
+const WORKSHEET_INDEX = new Map(WORKSHEET_FAMILIES.map((family, index) => [family[0], index]));
+export const LETTER_FAMILIES = [...WORKSHEET_FAMILIES].sort((first, second) => {
+  const firstOrder = familyReadings[first[0]].order_key ?? Number.MAX_SAFE_INTEGER;
+  const secondOrder = familyReadings[second[0]].order_key ?? Number.MAX_SAFE_INTEGER;
+  return firstOrder - secondOrder || WORKSHEET_INDEX.get(first[0]) - WORKSHEET_INDEX.get(second[0]);
+});
 export const FORM_ORDER = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th'];
-export const LESSON_STAGES = ['Listening', 'Listening exercise', 'Drag and drop', 'Reading One', 'Reading Two', 'Reading Three', 'Advanced Reading'];
 
 const ICON_PATHS = {
   family: '<rect x="3" y="4" width="8" height="16" rx="1"/><rect x="13" y="4" width="8" height="16" rx="1"/>',
@@ -42,6 +47,19 @@ export class FamilyLessonFeature {
     return LETTER_FAMILIES[this.familyIndex];
   }
 
+  get stages() {
+    const reading = familyReadings[this.family[0]];
+    return [
+      'Listening',
+      'Listening exercise',
+      'Drag and drop',
+      ...(reading.words?.length ? ['Words'] : []),
+      ...(reading.Extra_reading?.length ? ['Extra reading'] : []),
+      ...(reading.make_words?.length ? ['Make words'] : []),
+      ...(reading.advancedReading?.length ? ['Advanced Reading'] : [])
+    ];
+  }
+
   selectFamily(index) {
     if (!Number.isInteger(index) || !LETTER_FAMILIES[index]) return false;
     this.familyIndex = index;
@@ -58,7 +76,7 @@ export class FamilyLessonFeature {
   moveStage(direction) {
     if (direction !== -1 && direction !== 1) return false;
     const next = this.stageIndex + direction;
-    if (next < 0 || next >= LESSON_STAGES.length) return false;
+    if (next < 0 || next >= this.stages.length) return false;
     this.stageIndex = next;
     if (next === 2 && !this.orderingActive) this.startOrdering();
     return true;
@@ -186,7 +204,15 @@ export class FamilyLessonFeature {
     const family = this.family;
     const reading = familyReadings[family[0]];
     if (!reading) throw new Error(`Reading material is missing for alphabet family ${family[0]}.`);
+    const stages = this.stages;
+    const stage = stages[this.stageIndex];
+    const readingWords = {
+      Words: reading.words,
+      'Extra reading': reading.Extra_reading,
+      'Make words': reading.make_words
+    }[stage];
     const familyLabel = `${ordinal(this.familyIndex + 1)} family`;
+    const worksheetIndex = WORKSHEET_INDEX.get(family[0]) ?? this.familyIndex;
     const exerciseTarget = this.exerciseIndex === null ? null : this.exerciseOrder[this.exerciseIndex];
 
     return `
@@ -200,7 +226,7 @@ export class FamilyLessonFeature {
             `).join('')}
           </select>
           <a class='secondary-btn worksheet-link'
-            href='writing-excercises/family-${String(this.familyIndex + 1).padStart(2, '0')}.pdf'
+            href='writing-excercises/family-${String(worksheetIndex + 1).padStart(2, '0')}.pdf'
             target='_blank' rel='noopener'
             aria-label='Open the ${familyLabel} ${family[0]} handwriting worksheet to print'>
             Print handwriting worksheet · ${family[0]}
@@ -209,7 +235,7 @@ export class FamilyLessonFeature {
 
         <section class='workspace family-lesson' aria-label='${familyLabel} lesson'>
 
-          ${this.stageIndex === 0 ? `<section class='panel-card card' aria-labelledby='forms-title'>
+          ${stage === 'Listening' ? `<section class='panel-card card' aria-labelledby='forms-title'>
             <h3 class='activity-title lesson-section-title' id='forms-title'>${lessonIcon('listening')}Listening</h3>
             <ol class='family-forms'>
               ${family.map((symbol, index) => `
@@ -223,7 +249,7 @@ export class FamilyLessonFeature {
             </ol>
           </section>` : ''}
 
-          ${this.stageIndex === 1 ? `<section class='panel-card card family-exercise' aria-labelledby='exercise-title'>
+          ${stage === 'Listening exercise' ? `<section class='panel-card card family-exercise' aria-labelledby='exercise-title'>
             <h3 class='activity-title lesson-section-title' id='exercise-title'>
               ${lessonIcon('listening')}Listening exercise
               ${this.exerciseComplete ? `<span class='activity-complete' role='img' aria-label='Listening completed'>${lessonIcon('check')}</span>` : ''}
@@ -257,7 +283,7 @@ export class FamilyLessonFeature {
             `}
           </section>` : ''}
 
-          ${this.stageIndex === 2 ? `<section class='panel-card card family-ordering' aria-labelledby='ordering-title'>
+          ${stage === 'Drag and drop' ? `<section class='panel-card card family-ordering' aria-labelledby='ordering-title'>
             <h3 class='activity-title lesson-section-title' id='ordering-title'>
               ${lessonIcon('order')}Drag and drop
               ${this.orderingEverCompleted ? `<span class='activity-complete' role='img' aria-label='Alphabet ordering completed'>${lessonIcon('check')}</span>` : ''}
@@ -291,19 +317,11 @@ export class FamilyLessonFeature {
 
           ${this.stageIndex >= 3 ? `<section class='panel-card card reading-practice'
             id='family-reading-practice' aria-label='Reading practice'>
-            ${this.stageIndex === 3 ? `
-              <h3 class='activity-title lesson-section-title'>${lessonIcon('reading')}Reading One</h3>
-              <ol class='reading-combinations' aria-label='Reading One pronunciation practice'>
-                ${reading.readingOne.map(word => `<li class='reading-combination-card' lang='ti' dir='ltr'>${word}</li>`).join('')}
+            ${readingWords ? `
+              <h3 class='activity-title lesson-section-title'>${lessonIcon('reading')}${stage}</h3>
+              <ol class='reading-combinations' aria-label='${stage} list'>
+                ${readingWords.map(word => `<li class='reading-combination-card' lang='ti' dir='ltr'>${word}</li>`).join('')}
               </ol>
-            ` : this.stageIndex === 4 ? `
-              <h3 class='activity-title lesson-section-title'>${lessonIcon('reading')}Reading Two</h3>
-              <ol class='reading-combinations' aria-label='Reading Two pronunciation practice'>
-                ${reading.readingTwo.map(word => `<li class='reading-combination-card' lang='ti' dir='ltr'>${word}</li>`).join('')}
-              </ol>
-            ` : this.stageIndex === 5 ? `
-              <h3 class='activity-title lesson-section-title'>${lessonIcon('reading')}Reading Three</h3>
-              <p class='reading-paragraph' lang='ti' dir='ltr'>${reading.readingThree}</p>
             ` : `
                 <h3 class='activity-title lesson-section-title'>${lessonIcon('reading')}Read the following words</h3>
                 <ol class='advanced-reading-words' aria-label='Advanced Reading words in frequency order'>
@@ -317,8 +335,8 @@ export class FamilyLessonFeature {
           </section>` : ''}
           <nav class='lesson-navigation' aria-label='Lesson navigation'>
             <button class='secondary-btn' type='button' data-action='family-stage-previous' ${this.stageIndex === 0 ? 'disabled' : ''}>Previous</button>
-            <span class='helper-copy' role='status' aria-live='polite'>${this.stageIndex + 1} / ${LESSON_STAGES.length} · ${LESSON_STAGES[this.stageIndex]}</span>
-            <button class='primary-btn' type='button' data-action='family-stage-next' ${this.stageIndex === LESSON_STAGES.length - 1 ? 'disabled' : ''}>Next</button>
+            <span class='helper-copy' role='status' aria-live='polite'>${this.stageIndex + 1} / ${stages.length} · ${stage}</span>
+            <button class='primary-btn' type='button' data-action='family-stage-next' ${this.stageIndex === stages.length - 1 ? 'disabled' : ''}>Next</button>
           </nav>
         </section>
       </section>

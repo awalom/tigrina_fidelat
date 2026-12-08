@@ -1,10 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { LESSON_STAGES, LETTER_FAMILIES, FamilyLessonFeature } from '../src/features/family-lesson.js';
+import { LETTER_FAMILIES, FamilyLessonFeature } from '../src/features/family-lesson.js';
+import { PRIMARY_ROWS, SECONDARY_ROWS } from '../src/data/fidelat-data.js';
 
 const soundMap = JSON.parse(await readFile(new URL('../sounds.json', import.meta.url), 'utf8')).symbols;
 const familyReadings = JSON.parse(await readFile(new URL('../src/data/readingPractice.json', import.meta.url), 'utf8'));
+const correctedReadings = JSON.parse(await readFile(new URL('../src/data/reading_correct.json', import.meta.url), 'utf8'));
+const worksheetFamilies = [...PRIMARY_ROWS, ...SECONDARY_ROWS];
+const orderRows = (await readFile(new URL('../src/data/order.json', import.meta.url), 'utf8')).trim().split(/\r?\n/).map(line => {
+  const [, orderKey, value] = line.match(/^(\d+)\.\s+(.+)$/);
+  return { orderKey: Number(orderKey), value: value.split(/\s+/) };
+});
+const familyIndexFor = symbol => LETTER_FAMILIES.findIndex(family => family[0] === symbol);
 
 test('advanced reading presents 30 frequency-ranked words for every family', () => {
   assert.deepEqual(familyReadings['በ'].advancedReading[0], { word: 'ቤት', frequency: 142424 });
@@ -20,7 +28,7 @@ test('advanced reading presents 30 frequency-ranked words for every family', () 
 
     lesson.selectFamily(familyIndex);
     assert.doesNotMatch(lesson.render(), /Advanced Reading/);
-    for (let i = 0; i < 6; i += 1) assert.equal(lesson.moveStage(1), true);
+    for (let i = 1; i < lesson.stages.length; i += 1) assert.equal(lesson.moveStage(1), true);
     const markup = lesson.render();
     assert.match(markup, /Read the following words<\/h3>/);
     assert.doesNotMatch(markup, /Frequency:|advanced-reading-frequency|Read these frequent words/);
@@ -32,6 +40,12 @@ test('advanced reading presents 30 frequency-ranked words for every family', () 
 
 test('every configured family has seven forms in order and each form has root audio', () => {
   assert.equal(LETTER_FAMILIES.length, 27);
+  const orderByFamily = new Map(orderRows.map(({ orderKey, value }) => [value[0], orderKey]));
+  assert.deepEqual(LETTER_FAMILIES, [...worksheetFamilies].sort((first, second) =>
+    (orderByFamily.get(first[0]) ?? Number.MAX_SAFE_INTEGER)
+      - (orderByFamily.get(second[0]) ?? Number.MAX_SAFE_INTEGER)
+      || worksheetFamilies.findIndex(family => family[0] === first[0])
+        - worksheetFamilies.findIndex(family => family[0] === second[0])));
   for (const family of LETTER_FAMILIES) {
     assert.equal(family.length, 7);
     for (const symbol of family) assert.equal(typeof soundMap[symbol], 'string');
@@ -43,28 +57,34 @@ test('each family links to its printable A4 PDF worksheet', async () => {
   const lesson = new FamilyLessonFeature({ playSymbol: async () => {} });
   for (const [familyIndex, family] of LETTER_FAMILIES.entries()) {
     lesson.selectFamily(familyIndex);
-    const fileName = `family-${String(familyIndex + 1).padStart(2, '0')}.pdf`;
+    const worksheetIndex = worksheetFamilies.findIndex(row => row[0] === family[0]);
+    const fileName = `family-${String(worksheetIndex + 1).padStart(2, '0')}.pdf`;
     assert.ok(lesson.render().includes(`href='writing-excercises/${fileName}'`), family[0]);
     const pdf = await readFile(new URL(`../writing-excercises/${fileName}`, import.meta.url));
     assert.equal(pdf.subarray(0, 5).toString(), '%PDF-', family[0]);
   }
 });
 
-test('local reading file contains seven varied same-family two- and three-form drills for every family', () => {
-  assert.deepEqual(Object.keys(familyReadings), LETTER_FAMILIES.map(family => family[0]));
-  for (const family of LETTER_FAMILIES) {
-    const reading = familyReadings[family[0]];
-    assert.equal(reading.readingOne.length, 7);
-    assert.equal(reading.readingTwo.length, 7);
-    assert.equal(typeof reading.readingThree, 'string');
-    assert.ok(reading.readingThree.length > 0);
-    assert.ok(reading.readingOne.every(word => [...word].length === 2 && [...word].every(symbol => family.includes(symbol))));
-    assert.ok(reading.readingTwo.every(word => [...word].length === 3 && [...word].every(symbol => family.includes(symbol))));
-    assert.equal(new Set(reading.readingOne).size, 7);
-    assert.equal(new Set(reading.readingTwo).size, 7);
-    assert.deepEqual(new Set(reading.readingOne.join('')), new Set(family));
-    assert.deepEqual(new Set(reading.readingTwo.join('')), new Set(family));
-    assert.ok([...reading.readingThree].filter(symbol => symbol !== ' ').every(symbol => family.includes(symbol)));
+test('reading file uses corrected word lists and removes the legacy reading fields', () => {
+  assert.deepEqual(Object.keys(familyReadings).slice(0, orderRows.length), orderRows.map(row => row.value[0]));
+  for (const [family, corrected] of Object.entries(correctedReadings)) {
+    assert.deepEqual(familyReadings[family].words, corrected.words, family);
+    assert.deepEqual(familyReadings[family].Extra_reading, corrected.Extra_reading, family);
+    assert.deepEqual(familyReadings[family].make_words, corrected.make_words, family);
+  }
+
+  for (const [family, reading] of Object.entries(familyReadings)) {
+    const orderedRow = orderRows.find(row => row.value[0] === family);
+    const canonicalValue = worksheetFamilies.find(row => row[0] === family);
+    assert.equal(reading.order_key, orderedRow?.orderKey ?? null, family);
+    assert.deepEqual(reading.value, orderedRow?.value ?? canonicalValue, family);
+    assert.ok(Array.isArray(reading.words), family);
+    assert.ok(Array.isArray(reading.Extra_reading), family);
+    assert.ok(Array.isArray(reading.make_words), family);
+    assert.ok(Array.isArray(reading.advancedReading), family);
+    assert.equal(Object.hasOwn(reading, 'readingOne'), false, family);
+    assert.equal(Object.hasOwn(reading, 'readingTwo'), false, family);
+    assert.equal(Object.hasOwn(reading, 'readingThree'), false, family);
   }
 });
 
@@ -72,7 +92,7 @@ test('family selection scopes playback and exercise answers to the selected fami
   const played = [];
   const audio = { playSymbol: async symbol => { played.push(symbol); } };
   const lesson = new FamilyLessonFeature(audio);
-  lesson.selectFamily(8);
+  lesson.selectFamily(familyIndexFor('በ'));
   assert.deepEqual(lesson.family, ['በ', 'ቡ', 'ቢ', 'ባ', 'ቤ', 'ብ', 'ቦ']);
   await lesson.playSymbol('ቤ');
   await assert.rejects(lesson.playSymbol('ሀ'), /selected family/);
@@ -106,30 +126,51 @@ test('family selection scopes playback and exercise answers to the selected fami
   assert.equal(lesson.selectFamily(999), false);
 });
 
-test('family stages show the chosen family and one reading at a time', () => {
+test('family stages show corrected words and hide empty optional sections', () => {
   const lesson = new FamilyLessonFeature({ playSymbol: async () => {} });
-  lesson.selectFamily(8);
+  lesson.selectFamily(familyIndexFor('በ'));
+  assert.deepEqual(lesson.stages, ['Listening', 'Listening exercise', 'Drag and drop', 'Words', 'Advanced Reading']);
   const initialMarkup = lesson.render();
   assert.match(initialMarkup, /<select class='selector family-selector' id='family-selector' data-action='family-select' aria-label='Choose a family'>/);
   assert.doesNotMatch(initialMarkup, /Alphabet families|<label|Play sound|Seven forms/);
   assert.match(initialMarkup, /Listening<\/h3>/);
-  assert.match(initialMarkup, /1 \/ 7 · Listening/);
+  assert.match(initialMarkup, /1 \/ 5 · Listening/);
   assert.equal((initialMarkup.match(/data-action='family-play'/g) || []).length, 7);
   assert.match(initialMarkup, /aria-label='Play 1st form, በ'/);
   assert.equal((initialMarkup.match(/<option value='/g) || []).length, LETTER_FAMILIES.length);
-  assert.match(initialMarkup, /<option value='8' selected>\s*9th family · በ/);
+  assert.match(initialMarkup, new RegExp(`<option value='${familyIndexFor('በ')}' selected>`));
   for (let i = 0; i < 3; i += 1) lesson.moveStage(1);
-  const first = lesson.render();
+  const wordsMarkup = lesson.render();
   const readWords = markup => [...markup.matchAll(/<li class='reading-combination-card' lang='ti' dir='ltr'>([^<]+)<\/li>/g)].map(([, word]) => word);
-  assert.deepEqual(readWords(first), familyReadings['በ'].readingOne);
-  assert.doesNotMatch(first, /Reading Two pronunciation practice|reading-paragraph/);
+  assert.deepEqual(readWords(wordsMarkup), familyReadings['በ'].words);
+  assert.match(wordsMarkup, /Words list/);
+  assert.doesNotMatch(wordsMarkup, /Extra reading|Make words/);
   lesson.moveStage(1);
-  assert.deepEqual(readWords(lesson.render()), familyReadings['በ'].readingTwo);
-  lesson.moveStage(1);
-  assert.match(lesson.render(), new RegExp(`<p class='reading-paragraph' lang='ti' dir='ltr'>${familyReadings['በ'].readingThree}</p>`));
+  assert.match(lesson.render(), /Read the following words/);
 });
 
-async function listeningDone(index = 8, audio = { playSymbol: async () => {} }) {
+test('non-empty extra-reading and make-word lists get their own stages', () => {
+  const lesson = new FamilyLessonFeature({ playSymbol: async () => {} });
+  const readWords = markup => [...markup.matchAll(/<li class='reading-combination-card' lang='ti' dir='ltr'>([^<]+)<\/li>/g)].map(([, word]) => word);
+
+  lesson.selectFamily(LETTER_FAMILIES.findIndex(family => family[0] === 'ሰ'));
+  assert.ok(lesson.stages.includes('Extra reading'));
+  assert.ok(!lesson.stages.includes('Make words'));
+  for (let index = 0; index < 4; index += 1) lesson.moveStage(1);
+  const extraReadingMarkup = lesson.render();
+  assert.deepEqual(readWords(extraReadingMarkup), familyReadings['ሰ'].Extra_reading);
+  assert.match(extraReadingMarkup, /Extra reading list/);
+
+  lesson.selectFamily(LETTER_FAMILIES.findIndex(family => family[0] === 'ረ'));
+  assert.ok(!lesson.stages.includes('Extra reading'));
+  assert.ok(lesson.stages.includes('Make words'));
+  for (let index = 0; index < 4; index += 1) lesson.moveStage(1);
+  const makeWordsMarkup = lesson.render();
+  assert.deepEqual(readWords(makeWordsMarkup), familyReadings['ረ'].make_words);
+  assert.match(makeWordsMarkup, /Make words list/);
+});
+
+async function listeningDone(index = familyIndexFor('በ'), audio = { playSymbol: async () => {} }) {
   const lesson = new FamilyLessonFeature(audio);
   lesson.selectFamily(index);
   await lesson.startExercise();
@@ -139,14 +180,15 @@ async function listeningDone(index = 8, audio = { playSymbol: async () => {} }) 
   return lesson;
 }
 
-test('next and previous navigate seven stages without completing exercises', () => {
+test('next and previous navigate available stages without completing exercises', () => {
   const lesson = new FamilyLessonFeature({ playSymbol: async () => {} });
+  const stages = lesson.stages;
   assert.equal(lesson.moveStage(-1), false);
   assert.equal(lesson.moveStage(2), false);
-  for (const [index, name] of LESSON_STAGES.entries()) {
+  for (const [index, name] of stages.entries()) {
     const markup = lesson.render();
     assert.equal(lesson.stageIndex, index);
-    assert.match(markup, new RegExp(`${index + 1} / 7 · ${name}`));
+    assert.match(markup, new RegExp(`${index + 1} / ${stages.length} · ${name}`));
     assert.equal((markup.match(/class='panel-card card/g) || []).length, 1);
     if (index === 2) {
       assert.equal(lesson.orderingActive, true);
@@ -156,17 +198,17 @@ test('next and previous navigate seven stages without completing exercises', () 
       assert.ok(markup.indexOf("id='ordering-title'") < markup.indexOf("role='group' aria-label='Letter order'"));
       assert.ok(markup.indexOf('Place the letters in order.') < markup.indexOf("role='group' aria-label='Shuffled letters'"));
     }
-    if (index < LESSON_STAGES.length - 1) assert.equal(lesson.moveStage(1), true);
+    if (index < stages.length - 1) assert.equal(lesson.moveStage(1), true);
   }
   assert.equal(lesson.moveStage(1), false);
-  for (let index = 5; index >= 0; index -= 1) {
+  for (let index = stages.length - 2; index >= 0; index -= 1) {
     assert.equal(lesson.moveStage(-1), true);
     assert.equal(lesson.stageIndex, index);
   }
 });
 
 test('ordering bank is a family-scoped shuffle that is never already sorted', async () => {
-  const lesson = await listeningDone(8);
+  const lesson = await listeningDone(familyIndexFor('በ'));
   assert.equal(lesson.orderingActive, true);
   assert.deepEqual([...lesson.orderBank].sort(), [...lesson.family].sort());
   assert.notDeepEqual(lesson.orderBank, lesson.family);
@@ -183,7 +225,7 @@ test('ordering bank is a family-scoped shuffle that is never already sorted', as
 
 test('ordering accepts correct drops, rejects wrong drops, and completes only when all are placed', async () => {
   const played = [];
-  const lesson = await listeningDone(8, { playSymbol: async s => { played.push(s); } });
+  const lesson = await listeningDone(familyIndexFor('በ'), { playSymbol: async s => { played.push(s); } });
   played.length = 0;
   const wrong = await lesson.placeOrderSymbol('ቡ', 0);
   assert.equal(wrong.status, 'wrong-slot');
@@ -205,12 +247,12 @@ test('ordering accepts correct drops, rejects wrong drops, and completes only wh
   assert.match(completedMarkup, /aria-label='Alphabet ordering completed'/);
   assert.match(completedMarkup, /Alphabet ordering complete!/);
   assert.equal(lesson.moveStage(1), true);
-  assert.match(lesson.render(), /Reading One pronunciation practice/);
+  assert.match(lesson.render(), /Words list/);
 });
 
 test('ordering reports audio playback failures without hiding them', async () => {
   let failPlayback = false;
-  const lesson = await listeningDone(8, { playSymbol: async () => {
+  const lesson = await listeningDone(familyIndexFor('በ'), { playSymbol: async () => {
     if (failPlayback) throw new Error('Audio playback failed.');
   } });
   failPlayback = true;
@@ -220,7 +262,7 @@ test('ordering reports audio playback failures without hiding them', async () =>
 });
 
 test('navigation and listening repeat preserve ordering; family changes reset the lesson', async () => {
-  const lesson = await listeningDone(8);
+  const lesson = await listeningDone(familyIndexFor('በ'));
   assert.equal(lesson.selectOrderSymbol('ሀ'), false);
   assert.equal(lesson.selectOrderSymbol('ቢ'), true);
   assert.equal(lesson.orderSelected, 'ቢ');
