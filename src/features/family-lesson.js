@@ -1,12 +1,11 @@
-import { PRIMARY_ROWS, SECONDARY_ROWS } from '../data/fidelat-data.js';
+import { ALL_FAMILY_ROWS } from '../data/fidelat-data.js';
 import familyReadings from '../data/readingPractice.json' with { type: 'json' };
 
-const WORKSHEET_FAMILIES = [...PRIMARY_ROWS, ...SECONDARY_ROWS];
-const WORKSHEET_INDEX = new Map(WORKSHEET_FAMILIES.map((family, index) => [family[0], index]));
-export const LETTER_FAMILIES = [...WORKSHEET_FAMILIES].sort((first, second) => {
+const FAMILY_SOURCE_INDEX = new Map(ALL_FAMILY_ROWS.map((family, index) => [family[0], index]));
+export const LETTER_FAMILIES = [...ALL_FAMILY_ROWS].sort((first, second) => {
   const firstOrder = familyReadings[first[0]].order_key ?? Number.MAX_SAFE_INTEGER;
   const secondOrder = familyReadings[second[0]].order_key ?? Number.MAX_SAFE_INTEGER;
-  return firstOrder - secondOrder || WORKSHEET_INDEX.get(first[0]) - WORKSHEET_INDEX.get(second[0]);
+  return firstOrder - secondOrder || FAMILY_SOURCE_INDEX.get(first[0]) - FAMILY_SOURCE_INDEX.get(second[0]);
 });
 export const FORM_ORDER = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th'];
 
@@ -47,13 +46,17 @@ export class FamilyLessonFeature {
     return LETTER_FAMILIES[this.familyIndex];
   }
 
+  get playableFamily() {
+    return this.family.filter(symbol => symbol !== '-');
+  }
+
   get stages() {
     const reading = familyReadings[this.family[0]];
     return [
       'Listening',
       'Listening exercise',
       'Drag and drop',
-      ...(reading.words?.length ? ['Words'] : []),
+      ...(reading.reading_one?.length ? ['Reading One'] : []),
       ...(reading.Extra_reading?.length ? ['Extra reading'] : []),
       ...(reading.make_words?.length ? ['Make words'] : []),
       ...(reading.advancedReading?.length ? ['Advanced Reading'] : [])
@@ -90,9 +93,9 @@ export class FamilyLessonFeature {
     this.orderingComplete = false;
   }
 
-  // Shuffles the seven family letters; never returns the correct sequence.
+  // Shuffles the selected family; never returns the correct sequence.
   shuffleFamily(random = Math.random) {
-    const letters = [...this.family];
+    const letters = [...this.playableFamily];
     for (let attempt = 0; attempt < 10; attempt += 1) {
       for (let index = letters.length - 1; index > 0; index -= 1) {
         const swapIndex = Math.floor(random() * (index + 1));
@@ -100,12 +103,12 @@ export class FamilyLessonFeature {
       }
       if (letters.some((symbol, index) => symbol !== this.family[index])) return letters;
     }
-    return [...this.family.slice(1), this.family[0]];
+    return [...this.playableFamily.slice(1), this.playableFamily[0]];
   }
 
   startOrdering(random = Math.random) {
     this.orderBank = this.shuffleFamily(random);
-    this.orderPlaced = Array(this.family.length).fill(null);
+    this.orderPlaced = this.family.map(symbol => symbol === '-' ? '-' : null);
     this.orderSelected = null;
     this.orderResult = '';
     this.orderingComplete = false;
@@ -129,6 +132,7 @@ export class FamilyLessonFeature {
     if (!this.orderBank.includes(symbol) || !Number.isInteger(slotIndex) || slotIndex < 0 || slotIndex >= this.family.length) {
       return { ok: false, status: 'invalid' };
     }
+    if (this.family[slotIndex] === '-') return { ok: false, status: 'invalid' };
     if (this.orderPlaced[slotIndex] || this.orderPlaced.includes(symbol)) return { ok: false, status: 'occupied' };
     if (symbol !== this.family[slotIndex]) {
       this.orderSelected = symbol;
@@ -142,7 +146,7 @@ export class FamilyLessonFeature {
       this.orderingComplete = true;
       this.orderingEverCompleted = true;
       this.orderResult = 'complete';
-      return { ok: true, status: 'complete', message: 'All seven letters are in order!' };
+      return { ok: true, status: 'complete', message: `All ${this.playableFamily.length} letters are in order!` };
     }
     this.orderResult = 'correct';
     return { ok: true, status: 'correct', message: 'Correct! Keep placing the rest of the letters.' };
@@ -153,7 +157,7 @@ export class FamilyLessonFeature {
   }
 
   async startExercise() {
-    this.exerciseOrder = [...this.family];
+    this.exerciseOrder = [...this.playableFamily];
     for (let index = this.exerciseOrder.length - 1; index > 0; index -= 1) {
       const swapIndex = Math.floor(Math.random() * (index + 1));
       [this.exerciseOrder[index], this.exerciseOrder[swapIndex]] =
@@ -174,7 +178,7 @@ export class FamilyLessonFeature {
   }
 
   async answerExercise(symbol) {
-    if (this.exerciseIndex === null || this.exerciseComplete || !this.family.includes(symbol)) return 'invalid';
+    if (this.exerciseIndex === null || this.exerciseComplete || !this.playableFamily.includes(symbol)) return 'invalid';
     const correct = symbol === this.exerciseOrder[this.exerciseIndex];
     if (!correct) {
       this.exerciseResult = 'try-again';
@@ -196,7 +200,7 @@ export class FamilyLessonFeature {
   }
 
   async playSymbol(symbol) {
-    if (!this.family.includes(symbol)) throw new Error('Choose a form from the selected family.');
+    if (!this.playableFamily.includes(symbol)) throw new Error('Choose a form from the selected family.');
     return this.audio.playSymbol(symbol);
   }
 
@@ -207,12 +211,11 @@ export class FamilyLessonFeature {
     const stages = this.stages;
     const stage = stages[this.stageIndex];
     const readingWords = {
-      Words: reading.words,
+      'Reading One': reading.reading_one,
       'Extra reading': reading.Extra_reading,
       'Make words': reading.make_words
     }[stage];
     const familyLabel = `${ordinal(this.familyIndex + 1)} family`;
-    const worksheetIndex = WORKSHEET_INDEX.get(family[0]) ?? this.familyIndex;
     const exerciseTarget = this.exerciseIndex === null ? null : this.exerciseOrder[this.exerciseIndex];
 
     return `
@@ -221,12 +224,12 @@ export class FamilyLessonFeature {
           <select class='selector family-selector' id='family-selector' data-action='family-select' aria-label='Choose a family'>
             ${LETTER_FAMILIES.map((letters, index) => `
               <option value='${index}' ${index === this.familyIndex ? 'selected' : ''}>
-                ${ordinal(index + 1)} family · ${letters[0]}
+                ${familyReadings[letters[0]].order_key ?? index + 1}. ${letters[0]}
               </option>
             `).join('')}
           </select>
           <a class='secondary-btn worksheet-link'
-            href='writing-excercises/family-${String(worksheetIndex + 1).padStart(2, '0')}.pdf'
+            href='writing-excercises/${family[0]}.pdf'
             target='_blank' rel='noopener'
             aria-label='Open the ${familyLabel} ${family[0]} handwriting worksheet to print'>
             Print handwriting worksheet · ${family[0]}
@@ -240,10 +243,17 @@ export class FamilyLessonFeature {
             <ol class='family-forms'>
               ${family.map((symbol, index) => `
                 <li>
-                  <button class='family-form-btn' type='button' data-action='family-play' data-symbol='${symbol}'
-                    aria-label='Play ${FORM_ORDER[index]} form, ${symbol}'>
-                    <span class='family-form-order'>${FORM_ORDER[index]}</span><strong lang='ti'>${symbol}</strong>
-                  </button>
+                  ${symbol === '-' ? `
+                    <button class='family-form-btn family-form-unavailable' type='button' disabled
+                      aria-label='${FORM_ORDER[index]} form unavailable'>
+                      <span class='family-form-order'>${FORM_ORDER[index]}</span><strong aria-hidden='true'>-</strong>
+                    </button>
+                  ` : `
+                    <button class='family-form-btn' type='button' data-action='family-play' data-symbol='${symbol}'
+                      aria-label='Play ${FORM_ORDER[index]} form, ${symbol}'>
+                      <span class='family-form-order'>${FORM_ORDER[index]}</span><strong lang='ti'>${symbol}</strong>
+                    </button>
+                  `}
                 </li>
               `).join('')}
             </ol>
@@ -256,7 +266,7 @@ export class FamilyLessonFeature {
             </h3>
             <p class='panel-copy'>Listen to a form from this family, then choose the matching character.</p>
             ${this.exerciseComplete ? `
-              <p class='helper-copy lesson-status is-complete' role='status'>${lessonIcon('check')}You answered all seven forms correctly!</p>
+              <p class='helper-copy lesson-status is-complete' role='status'>${lessonIcon('check')}You answered all ${this.playableFamily.length} forms correctly!</p>
               <div class='activity-actions'>
                 <button class='primary-btn lesson-icon-button' type='button' data-action='family-exercise-repeat'
                   aria-label='Repeat listening exercise' title='Repeat listening exercise'>${lessonIcon('repeat')}</button>
@@ -275,7 +285,7 @@ export class FamilyLessonFeature {
                   : this.exerciseResult === 'try-again' ? '<span class="exercise-error-icon" aria-hidden="true">✕</span> Incorrect! Listen to the sound again and try once more.' : 'Choose the matching form.'}</span>
               </div>
               <div class='exercise-choices' role='group' aria-label='Choose the matching form'>
-                ${family.map(symbol => `
+                ${this.playableFamily.map(symbol => `
                   <button class='symbol-btn exercise-choice' type='button' data-action='family-exercise-answer'
                     data-symbol='${symbol}' aria-label='Choose ${symbol}'><span lang='ti'>${symbol}</span>                    </button>
                 `).join('')}
@@ -293,7 +303,13 @@ export class FamilyLessonFeature {
                 : this.orderResult === 'wrong' ? '<span class="exercise-error-icon" aria-hidden="true">✕</span> That letter belongs somewhere else. Try again.'
                 : this.orderResult === 'correct' ? 'Correct! Place the next letter.' : 'Place the letters in order.'}</p>
               <div class='drop-grid' role='group' aria-label='Letter order'>
-                ${family.map((symbol, index) => `
+                ${family.map((symbol, index) => symbol === '-' ? `
+                  <button class='drop-slot is-filled family-order-placeholder' type='button' disabled
+                    aria-label='Position ${index + 1}, unavailable'>
+                    <span class='drop-label'>${index + 1}</span>
+                    <span class='drop-value' aria-hidden='true'>-</span>
+                  </button>
+                ` : `
                   <button class='drop-slot ${this.orderPlaced[index] ? 'is-filled' : ''}' type='button'
                     data-action='family-order-slot' data-slot='${index}'
                     aria-label='Position ${index + 1}, ${this.orderPlaced[index] ? this.orderPlaced[index] : 'empty'}'>

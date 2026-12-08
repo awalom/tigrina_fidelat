@@ -72,6 +72,14 @@ export const ADDITIONAL_LETTER_GROUPS = [
   { id: 'group-gwe', symbols: ['\u1310', '\u1312', '\u1313', '\u1314', '\u1315'] }
 ];
 
+export const ALL_FAMILY_ROWS = [
+  ...PRIMARY_ROWS,
+  ...SECONDARY_ROWS,
+  ...ADDITIONAL_LETTER_GROUPS.map(({ symbols }) => symbols.length === 5
+    ? [symbols[0], '-', ...symbols.slice(1, 4), '-', symbols[4]]
+    : symbols)
+];
+
 
 export function getAdditionalLetterGroup(groupId) {
   return ADDITIONAL_LETTER_GROUPS.find((group) => group.id === groupId) || ADDITIONAL_LETTER_GROUPS[0];
