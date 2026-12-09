@@ -2,7 +2,7 @@ import { SECTION_HASHES, parsePracticeRoute, practiceHash, practiceOptions } fro
 import { VARIANT_NAMES } from './src/data/fidelat-data.js';
 import { ProgressStore } from './src/core/progress-store.js?v=test2-3';
 import { AlphabetExplorerFeature } from './src/features/alphabet-explorer.js';
-import { FamilyLessonFeature } from './src/features/family-lesson.js?v=drag-drop-2';
+import { FAST_READING_RANGES, FamilyLessonFeature } from './src/features/family-lesson.js?v=drag-drop-2';
 import { DragDropFeature } from './src/features/drag-drop.js';
 import { AdditionalLettersFeature } from './src/features/additional-letters.js';
 import { ListenMatchFeature } from './src/features/listen-match.js?v=test2-3';
@@ -1029,9 +1029,7 @@ class FidelatApp {
     const items = [
       ['explorer', 'Learn'],
       ['dragdrop', 'Test 1'],
-      ['challenge', 'Test 2'],
-      ['additionalLetters', 'More'],
-      ['home', 'Help']
+      ['challenge', 'Test 2']
     ];
 
     const navigation = adminRoute
@@ -1046,6 +1044,22 @@ class FidelatApp {
           ${items.map(([view, label]) => `
             <a class='menu-btn ${activeView === view ? 'is-active' : ''}' href='#${SECTION_HASHES[view]}' data-action='navigate' data-view='${view}' ${activeView === view ? "aria-current='page'" : ''}>${label}</a>
           `).join('')}
+          <a class='menu-btn desktop-menu-item ${activeView === 'additionalLetters' ? 'is-active' : ''}' href='#${SECTION_HASHES.additionalLetters}' data-action='navigate' data-view='additionalLetters' ${activeView === 'additionalLetters' ? "aria-current='page'" : ''}>More</a>
+          <a class='menu-btn desktop-menu-item ${activeView === 'home' ? 'is-active' : ''}' href='#${SECTION_HASHES.home}' data-action='navigate' data-view='home' ${activeView === 'home' ? "aria-current='page'" : ''}>Help</a>
+          <details class='mobile-more-menu'>
+            <summary class='menu-btn ${activeView === 'additionalLetters' ? 'is-active' : ''}'>More</summary>
+            <div class='mobile-more-panel'>
+              <a class='mobile-more-link' href='#${SECTION_HASHES.additionalLetters}' data-action='navigate' data-view='additionalLetters' ${activeView === 'additionalLetters' ? "aria-current='page'" : ''}>More Letters</a>
+              <a class='mobile-more-link' href='#${SECTION_HASHES.home}' data-action='navigate' data-view='home' ${activeView === 'home' ? "aria-current='page'" : ''}>Help</a>
+              <div class='mobile-more-heading'>Fast Reading</div>
+              <div class='mobile-fast-reading-links'>
+                ${FAST_READING_RANGES.map(count => `
+                  <a class='mobile-more-link' href='excercises/reading/fast-reading-first-${count}.pdf' target='_blank' rel='noopener' aria-label='Open fast reading sheet for families 1 to ${count}'>1–${count}</a>
+                `).join('')}
+              </div>
+              <a class='mobile-more-link' href='excercises/writing/${this.familyLesson.family[0]}.pdf' target='_blank' rel='noopener'>Print handwriting worksheet · ${this.familyLesson.family[0]}</a>
+            </div>
+          </details>
         </nav>
       `;
 

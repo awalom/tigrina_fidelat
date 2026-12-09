@@ -8,7 +8,7 @@ export const LETTER_FAMILIES = [...ALL_FAMILY_ROWS].sort((first, second) => {
   return firstOrder - secondOrder || FAMILY_SOURCE_INDEX.get(first[0]) - FAMILY_SOURCE_INDEX.get(second[0]);
 });
 export const FORM_ORDER = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th'];
-const FAST_READING_RANGES = [5, 10, 15, 20, 25, 30];
+export const FAST_READING_RANGES = [5, 10, 15, 20, 25, 30];
 
 const ICON_PATHS = {
   family: '<rect x="3" y="4" width="8" height="16" rx="1"/><rect x="13" y="4" width="8" height="16" rx="1"/>',
