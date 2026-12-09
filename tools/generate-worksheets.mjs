@@ -9,7 +9,7 @@ import { ALL_FAMILY_ROWS } from '../src/data/fidelat-data.js';
 import familyReadings from '../src/data/readingPractice.json' with { type: 'json' };
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const outDir = path.join(root, 'writing-excercises');
+const outDir = path.join(root, 'excercises', 'writing');
 const chrome = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const SCHOOL = 'ቤት-ትምህርቲ ቋንቋ ኣደን ባህልን ኤርትራ ኣብ ካንቶን በርን';
 const families = ALL_FAMILY_ROWS;

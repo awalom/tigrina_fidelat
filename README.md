@@ -18,7 +18,7 @@ GitHub Pages.
 | `src/services/` | Audio, storage, themes, routing helpers, site login gate |
 | `audio/`, `extra-letters/`, `sounds.json` | Letter recordings and the symbol → file mapping |
 | `assets/fonts/` | Bundled Noto Sans Ethiopic |
-| `writing-excercises/` | Printable A4 PDF handwriting worksheets for all 40 alphabet families (regenerate with `node tools/generate-worksheets.mjs`) |
+| `excercises/` | Printable family worksheets in `writing/` and timed-reading sheets in `reading/` |
 | `data/` | Source word-frequency corpus used to prepare reading content (not deployed) |
 | `tools/` | Maintenance scripts (login config generator, audio processing) |
 | `tests/` | Node test suite |

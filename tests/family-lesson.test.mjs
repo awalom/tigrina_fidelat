@@ -63,8 +63,8 @@ test('every family links to its printable A4 PDF worksheet', async () => {
   for (const [familyIndex, family] of LETTER_FAMILIES.entries()) {
     lesson.selectFamily(familyIndex);
     const fileName = `${family[0]}.pdf`;
-    assert.ok(lesson.render().includes(`href='writing-excercises/${fileName}'`), family[0]);
-    const pdf = await readFile(new URL(`../writing-excercises/${fileName}`, import.meta.url));
+    assert.ok(lesson.render().includes(`href='excercises/writing/${fileName}'`), family[0]);
+    const pdf = await readFile(new URL(`../excercises/writing/${fileName}`, import.meta.url));
     assert.equal(pdf.subarray(0, 5).toString(), '%PDF-', family[0]);
   }
 });
@@ -156,6 +156,8 @@ test('family stages show corrected words and hide empty optional sections', () =
   assert.deepEqual(lesson.stages, ['Listening', 'Listening exercise', 'Drag and drop', 'Reading One', 'Advanced Reading']);
   const initialMarkup = lesson.render();
   assert.match(initialMarkup, /<select class='selector family-selector' id='family-selector' data-action='family-select' aria-label='Choose a family'>/);
+  const fastReadingLinks = [...initialMarkup.matchAll(/class='fast-reading-link' href='([^']+)'/g)].map(([, href]) => href);
+  assert.deepEqual(fastReadingLinks, [5, 10, 15, 20, 25, 30].map(count => `excercises/reading/fast-reading-first-${count}.pdf`));
   const optionLabels = [...initialMarkup.matchAll(/<option value='\d+'[^>]*>\s*([^<]+?)\s*<\/option>/g)]
     .map(([, label]) => label.trim());
   assert.equal(optionLabels[0], '1. ሀ');
