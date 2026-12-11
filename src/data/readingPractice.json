@@ -767,179 +767,8 @@
       }
     ]
   },
-  "በ": {
-    "order_key": 6,
-    "value": [
-      "በ",
-      "ቡ",
-      "ቢ",
-      "ባ",
-      "ቤ",
-      "ብ",
-      "ቦ"
-    ],
-    "reading_one": [
-      "በለ",
-      "በሉ",
-      "ልቢ",
-      "ሳባ",
-      "ባቡር",
-      "በሊሕ",
-      "በለስ",
-      "ልባስ"
-    ],
-    "Extra_reading": [],
-    "make_words": [],
-    "advancedReading": [
-      {
-        "word": "ቤት",
-        "frequency": 142424
-      },
-      {
-        "word": "ብዛዕባ",
-        "frequency": 90101
-      },
-      {
-        "word": "ብዙሕ",
-        "frequency": 66437
-      },
-      {
-        "word": "ቦታ",
-        "frequency": 57333
-      },
-      {
-        "word": "በቲ",
-        "frequency": 54006
-      },
-      {
-        "word": "በዚ",
-        "frequency": 53742
-      },
-      {
-        "word": "በዓል",
-        "frequency": 47133
-      },
-      {
-        "word": "ባሕሪ",
-        "frequency": 45698
-      },
-      {
-        "word": "ብዙሓት",
-        "frequency": 40877
-      },
-      {
-        "word": "ብፍላይ",
-        "frequency": 36919
-      },
-      {
-        "word": "ብምባል",
-        "frequency": 35825
-      },
-      {
-        "word": "ብኸመይ",
-        "frequency": 33659
-      },
-      {
-        "word": "ብዘይ",
-        "frequency": 30418
-      },
-      {
-        "word": "በለ",
-        "frequency": 29287
-      },
-      {
-        "word": "ብዘይካ",
-        "frequency": 26970
-      },
-      {
-        "word": "ብሰንኪ",
-        "frequency": 23719
-      },
-      {
-        "word": "ቤተይ",
-        "frequency": 20795
-      },
-      {
-        "word": "ብመሰረት",
-        "frequency": 20492
-      },
-      {
-        "word": "ብተወሳኺ",
-        "frequency": 18008
-      },
-      {
-        "word": "በዓልቲ",
-        "frequency": 17580
-      },
-      {
-        "word": "ብግቡእ",
-        "frequency": 16422
-      },
-      {
-        "word": "ብርሃነ",
-        "frequency": 15781
-      },
-      {
-        "word": "ብምዃኑ",
-        "frequency": 15776
-      },
-      {
-        "word": "ብብዝሒ",
-        "frequency": 14724
-      },
-      {
-        "word": "ብሓፈሻ",
-        "frequency": 14661
-      },
-      {
-        "word": "ብምሉእ",
-        "frequency": 14472
-      },
-      {
-        "word": "ብቕዓት",
-        "frequency": 14463
-      },
-      {
-        "word": "ብሓቂ",
-        "frequency": 14264
-      },
-      {
-        "word": "ቤተ",
-        "frequency": 13944
-      },
-      {
-        "word": "ባህሊ",
-        "frequency": 13491
-      }
-    ]
-  },
-  "ቨ": {
-    "order_key": 7,
-    "value": [
-      "ቨ",
-      "ቩ",
-      "ቪ",
-      "ቫ",
-      "ቬ",
-      "ቭ",
-      "ቮ"
-    ],
-    "reading_one": [
-      "ቪቫ",
-      "ቬሎ",
-      "ቪላ",
-      "ፌቨን",
-      "ቬትሮ",
-      "ቭላጆ",
-      "ብራቮ",
-      "ፎሮቭያ"
-    ],
-    "Extra_reading": [],
-    "make_words": [],
-    "advancedReading": []
-  },
   "ሰ": {
-    "order_key": 8,
+    "order_key": 6,
     "value": [
       "ሰ",
       "ሱ",
@@ -1118,7 +947,7 @@
     ]
   },
   "ሸ": {
-    "order_key": 9,
+    "order_key": 7,
     "value": [
       "ሸ",
       "ሹ",
@@ -1265,7 +1094,7 @@
     ]
   },
   "ቀ": {
-    "order_key": 10,
+    "order_key": 8,
     "value": [
       "ቀ",
       "ቁ",
@@ -1415,7 +1244,7 @@
     ]
   },
   "ቐ": {
-    "order_key": 11,
+    "order_key": 9,
     "value": [
       "ቐ",
       "ቑ",
@@ -1443,8 +1272,154 @@
     "make_words": [],
     "advancedReading": []
   },
+  "በ": {
+    "order_key": 10,
+    "value": [
+      "በ",
+      "ቡ",
+      "ቢ",
+      "ባ",
+      "ቤ",
+      "ብ",
+      "ቦ"
+    ],
+    "reading_one": [
+      "በለ",
+      "በሉ",
+      "ልቢ",
+      "ሳባ",
+      "ባቡር",
+      "በሊሕ",
+      "በለስ",
+      "ልባስ"
+    ],
+    "Extra_reading": [],
+    "make_words": [],
+    "advancedReading": [
+      {
+        "word": "ቤት",
+        "frequency": 142424
+      },
+      {
+        "word": "ብዛዕባ",
+        "frequency": 90101
+      },
+      {
+        "word": "ብዙሕ",
+        "frequency": 66437
+      },
+      {
+        "word": "ቦታ",
+        "frequency": 57333
+      },
+      {
+        "word": "በቲ",
+        "frequency": 54006
+      },
+      {
+        "word": "በዚ",
+        "frequency": 53742
+      },
+      {
+        "word": "በዓል",
+        "frequency": 47133
+      },
+      {
+        "word": "ባሕሪ",
+        "frequency": 45698
+      },
+      {
+        "word": "ብዙሓት",
+        "frequency": 40877
+      },
+      {
+        "word": "ብፍላይ",
+        "frequency": 36919
+      },
+      {
+        "word": "ብምባል",
+        "frequency": 35825
+      },
+      {
+        "word": "ብኸመይ",
+        "frequency": 33659
+      },
+      {
+        "word": "ብዘይ",
+        "frequency": 30418
+      },
+      {
+        "word": "በለ",
+        "frequency": 29287
+      },
+      {
+        "word": "ብዘይካ",
+        "frequency": 26970
+      },
+      {
+        "word": "ብሰንኪ",
+        "frequency": 23719
+      },
+      {
+        "word": "ቤተይ",
+        "frequency": 20795
+      },
+      {
+        "word": "ብመሰረት",
+        "frequency": 20492
+      },
+      {
+        "word": "ብተወሳኺ",
+        "frequency": 18008
+      },
+      {
+        "word": "በዓልቲ",
+        "frequency": 17580
+      },
+      {
+        "word": "ብግቡእ",
+        "frequency": 16422
+      },
+      {
+        "word": "ብርሃነ",
+        "frequency": 15781
+      },
+      {
+        "word": "ብምዃኑ",
+        "frequency": 15776
+      },
+      {
+        "word": "ብብዝሒ",
+        "frequency": 14724
+      },
+      {
+        "word": "ብሓፈሻ",
+        "frequency": 14661
+      },
+      {
+        "word": "ብምሉእ",
+        "frequency": 14472
+      },
+      {
+        "word": "ብቕዓት",
+        "frequency": 14463
+      },
+      {
+        "word": "ብሓቂ",
+        "frequency": 14264
+      },
+      {
+        "word": "ቤተ",
+        "frequency": 13944
+      },
+      {
+        "word": "ባህሊ",
+        "frequency": 13491
+      }
+    ]
+  },
   "ተ": {
-    "order_key": 12,
+    "order_key": 11,
     "value": [
       "ተ",
       "ቱ",
@@ -1595,7 +1570,7 @@
     ]
   },
   "ቸ": {
-    "order_key": 13,
+    "order_key": 12,
     "value": [
       "ቸ",
       "ቹ",
@@ -1624,7 +1599,7 @@
     "advancedReading": []
   },
   "ነ": {
-    "order_key": 14,
+    "order_key": 13,
     "value": [
       "ነ",
       "ኑ",
@@ -1774,7 +1749,7 @@
     ]
   },
   "ኘ": {
-    "order_key": 15,
+    "order_key": 14,
     "value": [
       "ኘ",
       "ኙ",
@@ -1797,7 +1772,7 @@
     "advancedReading": []
   },
   "አ": {
-    "order_key": 16,
+    "order_key": 15,
     "value": [
       "አ",
       "ኡ",
@@ -1943,7 +1918,7 @@
     ]
   },
   "ከ": {
-    "order_key": 17,
+    "order_key": 16,
     "value": [
       "ከ",
       "ኩ",
@@ -2090,7 +2065,7 @@
     ]
   },
   "ኸ": {
-    "order_key": 18,
+    "order_key": 17,
     "value": [
       "ኸ",
       "ኹ",
@@ -2138,7 +2113,7 @@
     "advancedReading": []
   },
   "ወ": {
-    "order_key": 19,
+    "order_key": 18,
     "value": [
       "ወ",
       "ዉ",
@@ -2288,7 +2263,7 @@
     ]
   },
   "ዐ": {
-    "order_key": 20,
+    "order_key": 19,
     "value": [
       "ዐ",
       "ዑ",
@@ -2438,7 +2413,7 @@
     ]
   },
   "ዘ": {
-    "order_key": 21,
+    "order_key": 20,
     "value": [
       "ዘ",
       "ዙ",
@@ -2588,7 +2563,7 @@
     ]
   },
   "ዠ": {
-    "order_key": 22,
+    "order_key": 21,
     "value": [
       "ዠ",
       "ዡ",
@@ -2733,7 +2708,7 @@
     ]
   },
   "የ": {
-    "order_key": 23,
+    "order_key": 22,
     "value": [
       "የ",
       "ዩ",
@@ -2906,7 +2881,7 @@
     ]
   },
   "ደ": {
-    "order_key": 24,
+    "order_key": 23,
     "value": [
       "ደ",
       "ዱ",
@@ -3056,7 +3031,7 @@
     ]
   },
   "ጀ": {
-    "order_key": 25,
+    "order_key": 24,
     "value": [
       "ጀ",
       "ጁ",
@@ -3085,7 +3060,7 @@
     "advancedReading": []
   },
   "ገ": {
-    "order_key": 26,
+    "order_key": 25,
     "value": [
       "ገ",
       "ጉ",
@@ -3236,7 +3211,7 @@
     ]
   },
   "ጠ": {
-    "order_key": 27,
+    "order_key": 26,
     "value": [
       "ጠ",
       "ጡ",
@@ -3384,7 +3359,7 @@
     ]
   },
   "ጨ": {
-    "order_key": 28,
+    "order_key": 27,
     "value": [
       "ጨ",
       "ጩ",
@@ -3531,7 +3506,7 @@
     ]
   },
   "ጸ": {
-    "order_key": 29,
+    "order_key": 28,
     "value": [
       "ጸ",
       "ጹ",
@@ -3681,7 +3656,7 @@
     ]
   },
   "ጰ": {
-    "order_key": 30,
+    "order_key": 29,
     "value": [
       "ጰ",
       "ጱ",
@@ -3701,7 +3676,7 @@
     "advancedReading": []
   },
   "ፈ": {
-    "order_key": 31,
+    "order_key": 30,
     "value": [
       "ፈ",
       "ፉ",
@@ -3847,7 +3822,7 @@
     ]
   },
   "ፐ": {
-    "order_key": 32,
+    "order_key": 31,
     "value": [
       "ፐ",
       "ፑ",
@@ -3871,88 +3846,33 @@
     "make_words": [],
     "advancedReading": []
   },
-  "ቈ": {
+  "ቨ": {
+    "order_key": 32,
+    "value": [
+      "ቨ",
+      "ቩ",
+      "ቪ",
+      "ቫ",
+      "ቬ",
+      "ቭ",
+      "ቮ"
+    ],
+    "reading_one": [
+      "ቪቫ",
+      "ቬሎ",
+      "ቪላ",
+      "ፌቨን",
+      "ቬትሮ",
+      "ቭላጆ",
+      "ብራቮ",
+      "ፎሮቭያ"
+    ],
+    "Extra_reading": [],
+    "make_words": [],
+    "advancedReading": []
+  },
+    "ሠ": {
     "order_key": 33,
-    "value": [
-      "ቈ",
-      "-",
-      "ቊ",
-      "ቋ",
-      "ቌ",
-      "-",
-      "ቍ"
-    ],
-    "reading_one": [],
-    "Extra_reading": [],
-    "make_words": [],
-    "advancedReading": []
-  },
-  "ቘ": {
-    "order_key": 34,
-    "value": [
-      "ቘ",
-      "-",
-      "ቚ",
-      "ቛ",
-      "ቜ",
-      "-",
-      "ቝ"
-    ],
-    "reading_one": [],
-    "Extra_reading": [],
-    "make_words": [],
-    "advancedReading": []
-  },
-  "ኰ": {
-    "order_key": 35,
-    "value": [
-      "ኰ",
-      "-",
-      "ኲ",
-      "ኳ",
-      "ኴ",
-      "-",
-      "ኵ"
-    ],
-    "reading_one": [],
-    "Extra_reading": [],
-    "make_words": [],
-    "advancedReading": []
-  },
-  "ዀ": {
-    "order_key": 36,
-    "value": [
-      "ዀ",
-      "-",
-      "ዂ",
-      "ዃ",
-      "ዄ",
-      "-",
-      "ዅ"
-    ],
-    "reading_one": [],
-    "Extra_reading": [],
-    "make_words": [],
-    "advancedReading": []
-  },
-  "ጐ": {
-    "order_key": 37,
-    "value": [
-      "ጐ",
-      "-",
-      "ጒ",
-      "ጓ",
-      "ጔ",
-      "-",
-      "ጕ"
-    ],
-    "reading_one": [],
-    "Extra_reading": [],
-    "make_words": [],
-    "advancedReading": []
-  },
-  "ሠ": {
-    "order_key": null,
     "value": [
       "ሠ",
       "ሡ",
@@ -4089,7 +4009,7 @@
     ]
   },
   "ኀ": {
-    "order_key": null,
+    "order_key": 34,
     "value": [
       "ኀ",
       "ኁ",
@@ -4226,7 +4146,7 @@
     ]
   },
   "ፀ": {
-    "order_key": null,
+    "order_key": 35,
     "value": [
       "ፀ",
       "ፁ",
@@ -4361,5 +4281,85 @@
         "frequency": 40
       }
     ]
+  },
+  "ቈ": {
+    "order_key": 36,
+    "value": [
+      "ቈ",
+      "-",
+      "ቊ",
+      "ቋ",
+      "ቌ",
+      "-",
+      "ቍ"
+    ],
+    "reading_one": [],
+    "Extra_reading": [],
+    "make_words": [],
+    "advancedReading": []
+  },
+  "ቘ": {
+    "order_key": 37,
+    "value": [
+      "ቘ",
+      "-",
+      "ቚ",
+      "ቛ",
+      "ቜ",
+      "-",
+      "ቝ"
+    ],
+    "reading_one": [],
+    "Extra_reading": [],
+    "make_words": [],
+    "advancedReading": []
+  },
+  "ኰ": {
+    "order_key": 38,
+    "value": [
+      "ኰ",
+      "-",
+      "ኲ",
+      "ኳ",
+      "ኴ",
+      "-",
+      "ኵ"
+    ],
+    "reading_one": [],
+    "Extra_reading": [],
+    "make_words": [],
+    "advancedReading": []
+  },
+  "ዀ": {
+    "order_key": 39,
+    "value": [
+      "ዀ",
+      "-",
+      "ዂ",
+      "ዃ",
+      "ዄ",
+      "-",
+      "ዅ"
+    ],
+    "reading_one": [],
+    "Extra_reading": [],
+    "make_words": [],
+    "advancedReading": []
+  },
+  "ጐ": {
+    "order_key": 40,
+    "value": [
+      "ጐ",
+      "-",
+      "ጒ",
+      "ጓ",
+      "ጔ",
+      "-",
+      "ጕ"
+    ],
+    "reading_one": [],
+    "Extra_reading": [],
+    "make_words": [],
+    "advancedReading": []
   }
 }

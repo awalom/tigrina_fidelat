@@ -1,4 +1,4 @@
-import { applyCopyPatch, createDefaultCopyState, mergeCopyWithDefaults, resolveCopy } from './content-service.js?v=test2-1';
+import { applyCopyPatch, createDefaultCopyState, mergeCopyWithDefaults, resolveCopy } from './content-service.js?v=test-menu-1';
 import { DEFAULT_THEME_ID, normalizeThemeId } from './theme-service.js';
 import { ADDITIONAL_LETTER_GROUPS, createDefaultAdditionalLettersState, createEmptyMastery, VARIANT_NAMES } from '../data/fidelat-data.js';
 
@@ -8,7 +8,7 @@ const LEGACY_KEY = 'geez-fidelat-progress-v10';
 const PROFILE_PROGRESS_PREFIX = 'fidelat-studio-progress-v2';
 const GUEST_PROFILE_ID = 'guest-local';
 const DEFAULT_LOCAL_LEARNER_NAME = 'Learner';
-const ACTIVE_VIEWS = new Set(['home', 'explorer', 'dragdrop', 'challenge', 'additionalLetters']);
+const ACTIVE_VIEWS = new Set(['home', 'explorer', 'dragdrop', 'challenge', 'familyTest', 'additionalLetters']);
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function createEmptyProgressMastery() {
@@ -110,6 +110,16 @@ export function createDefaultProgressState() {
       unlockReadyVariantIndex: null,
       courseCompleted: false,
       celebrationText: ''
+    },
+    familyTest: {
+      familyOrderKey: null,
+      score: 0,
+      rounds: 0,
+      correctStreak: 0,
+      targetSymbol: null,
+      currentChoices: [],
+      testedSymbols: [],
+      lastOutcome: null
     },
     additionalLetters: createDefaultAdditionalLettersState()
   };
@@ -832,6 +842,10 @@ export class StorageService {
         ...defaults.challenge,
         ...(progress?.challenge || {})
       },
+      familyTest: {
+        ...defaults.familyTest,
+        ...(progress?.familyTest || {})
+      },
       additionalLetters: {
         ...defaults.additionalLetters,
         ...(progress?.additionalLetters || {}),
@@ -881,6 +895,17 @@ export class StorageService {
     merged.challenge.score = Number.isFinite(merged.challenge.score) ? merged.challenge.score : 0;
     merged.challenge.rounds = Number.isFinite(merged.challenge.rounds) ? merged.challenge.rounds : 0;
     merged.challenge.currentChoices = Array.isArray(merged.challenge.currentChoices) ? merged.challenge.currentChoices : [];
+
+    merged.familyTest.familyOrderKey = Number.isInteger(merged.familyTest.familyOrderKey)
+      ? merged.familyTest.familyOrderKey
+      : null;
+    merged.familyTest.score = Number.isFinite(merged.familyTest.score) ? merged.familyTest.score : 0;
+    merged.familyTest.rounds = Number.isFinite(merged.familyTest.rounds) ? merged.familyTest.rounds : 0;
+    merged.familyTest.correctStreak = Number.isFinite(merged.familyTest.correctStreak) ? merged.familyTest.correctStreak : 0;
+    merged.familyTest.targetSymbol = merged.familyTest.targetSymbol || null;
+    merged.familyTest.currentChoices = Array.isArray(merged.familyTest.currentChoices) ? merged.familyTest.currentChoices : [];
+    merged.familyTest.testedSymbols = normalizeArray(merged.familyTest.testedSymbols);
+    merged.familyTest.lastOutcome = merged.familyTest.lastOutcome || null;
 
     const challengeMastery = normalizeMasteryState(merged.challenge.mastery);
     const explorerMastery = normalizeMasteryState(merged.explorer.mastery);

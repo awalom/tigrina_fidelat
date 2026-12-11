@@ -71,6 +71,8 @@ test('every family links to its printable A4 PDF worksheet', async () => {
 
 test('reading file covers every family with ordered values and no legacy fields', () => {
   assert.equal(Object.keys(familyReadings).length, allFamilyRows.length);
+  assert.deepEqual(Object.values(familyReadings).map(reading => reading.order_key),
+    allFamilyRows.map((_, index) => index + 1));
   assert.deepEqual(orderRows.map(row => row.family), Object.keys(familyReadings).slice(0, orderRows.length));
 
   for (const [family, reading] of Object.entries(familyReadings)) {
@@ -162,7 +164,7 @@ test('family stages show corrected words and hide empty optional sections', () =
     .map(([, label]) => label.trim());
   assert.equal(optionLabels[0], '1. ሀ');
   assert.equal(optionLabels[familyIndexFor('በ')], `${familyReadings['በ'].order_key}. በ`);
-  assert.deepEqual(optionLabels.slice(-3), ['38. ሠ', '39. ኀ', '40. ፀ']);
+  assert.deepEqual(optionLabels.slice(-3), ['38. ኰ', '39. ዀ', '40. ጐ']);
   assert.ok(optionLabels.every(label => !label.includes('family')));
   assert.doesNotMatch(initialMarkup, /Alphabet families|<label|Play sound|Seven forms/);
   assert.match(initialMarkup, /Listening<\/h3>/);

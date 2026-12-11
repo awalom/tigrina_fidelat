@@ -23,6 +23,9 @@ GitHub Pages.
 | `tools/` | Maintenance scripts (login config generator, audio processing) |
 | `tests/` | Node test suite |
 
+The corpus-weighted alphabet report is in `data/family-frequency.md`. Regenerate it with
+`node tools/generate-family-statistics.mjs` after changing the corpus or family definitions.
+
 Many alphabet recordings are from [Mesmer Tigrinya's alphabet chart](https://mesmertigrinya.com/alphabet-chart).
 Other letters and sound effects retain the existing recordings. Check the source's
 [terms](https://mesmertigrinya.com/terms) and obtain the necessary permission before distributing

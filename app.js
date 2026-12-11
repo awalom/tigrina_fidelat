@@ -1,14 +1,15 @@
-import { SECTION_HASHES, parsePracticeRoute, practiceHash, practiceOptions } from './src/services/practice-route.js';
+import { SECTION_HASHES, parsePracticeRoute, practiceHash, practiceOptions } from './src/services/practice-route.js?v=test-menu-1';
 import { VARIANT_NAMES } from './src/data/fidelat-data.js';
-import { ProgressStore } from './src/core/progress-store.js?v=test2-3';
+import { ProgressStore } from './src/core/progress-store.js?v=test-menu-1';
 import { AlphabetExplorerFeature } from './src/features/alphabet-explorer.js';
-import { FAST_READING_RANGES, FamilyLessonFeature } from './src/features/family-lesson.js?v=drag-drop-2';
+import { FAST_READING_RANGES, FamilyLessonFeature } from './src/features/family-lesson.js?v=family-test-1';
+import { FamilyTestFeature } from './src/features/family-test.js?v=test-menu-1';
 import { DragDropFeature } from './src/features/drag-drop.js';
 import { AdditionalLettersFeature } from './src/features/additional-letters.js';
 import { ListenMatchFeature } from './src/features/listen-match.js?v=test2-3';
 import { AudioService } from './src/services/audio-service.js?v=release-1';
 import { requireSiteLogin, logoutSite } from './src/services/site-gate.js?v=release-1';
-import { StorageService } from './src/services/storage-service.js?v=test2-3';
+import { StorageService } from './src/services/storage-service.js?v=test-menu-1';
 import { THEME_OPTIONS, getThemeFrameVars } from './src/services/theme-service.js';
 
 const LEARNER_LOGIN_ENABLED = false;
@@ -27,6 +28,7 @@ class FidelatApp {
     this.dragdrop = new DragDropFeature(this.store, this.audio);
     this.additionalLetters = new AdditionalLettersFeature(this.store, this.audio);
     this.challenge = new ListenMatchFeature(this.store, this.audio);
+    this.familyTest = new FamilyTestFeature(this.store, this.audio);
     this.audioReady = false;
     this.adminTab = 'copy';
     this.banner = {
@@ -94,6 +96,14 @@ class FidelatApp {
     if (this.audioReady && this.route !== 'admin' && this.store.getProgress().activeView === 'challenge') {
       try {
         await this.playChallengePrompt();
+        this.render();
+      } catch (error) {
+        this.setBanner('error', error.message);
+      }
+    }
+    if (this.audioReady && this.route !== 'admin' && this.store.getProgress().activeView === 'familyTest') {
+      try {
+        await this.playFamilyTestPrompt();
         this.render();
       } catch (error) {
         this.setBanner('error', error.message);
@@ -285,6 +295,7 @@ class FidelatApp {
     if (activeView === 'explorer') return this.store.getText('explorer.title', {}, activeProfile);
     if (activeView === 'dragdrop') return this.store.getText('dragdrop.title', {}, activeProfile);
     if (activeView === 'challenge') return this.store.getText('challenge.title', {}, activeProfile);
+    if (activeView === 'familyTest') return this.store.getText('familyTest.title', {}, activeProfile);
     if (activeView === 'additionalLetters') return this.store.getText('additional.title', {}, activeProfile);
     return this.store.getText('help.title', {}, activeProfile);
   }
@@ -349,6 +360,9 @@ class FidelatApp {
     if (redirectView === 'challenge') {
       await this.playChallengePrompt();
     }
+    if (redirectView === 'familyTest') {
+      await this.playFamilyTestPrompt();
+    }
 
     this.setBanner('success', message);
   }
@@ -379,8 +393,9 @@ class FidelatApp {
 
       const labels = {
         explorer: 'Learn',
-        dragdrop: 'Test 1',
-        challenge: 'Test 2',
+        dragdrop: 'Test 2',
+        challenge: 'Test 3',
+        familyTest: 'Test 1: Family Range',
         additionalLetters: 'More Letters'
       };
 
@@ -405,6 +420,22 @@ class FidelatApp {
       await this.playChallengePrompt();
       this.render();
     }
+    if (view === 'familyTest' && this.audioReady) {
+      await this.playFamilyTestPrompt();
+      this.render();
+    }
+  }
+
+  async playFamilyTestPrompt() {
+    if (!this.familyTest.getPlayableSymbols().length) return;
+    try {
+      await this.requireAudio(() => this.familyTest.replayPrompt());
+    } catch (error) {
+      if (error.name === 'NotAllowedError') {
+        throw new Error('Your browser blocked automatic audio. Tap the repeat button to hear the sound.');
+      }
+      throw error;
+    }
   }
 
   async playChallengePrompt() {
@@ -422,6 +453,19 @@ class FidelatApp {
 
   async handleChange(event) {
     const action = event.target.dataset.action;
+    if (action === 'family-test-family') {
+      const orderKey = Number(event.target.value);
+      if (!this.familyTest.selectFamily(orderKey)) return;
+      this.audio.stop();
+      try {
+        await this.requireAudio(() => this.familyTest.startRound(true));
+        this.setBanner('info', 'Family range selected. Listen to the sound, then choose a letter.');
+      } catch (error) {
+        this.setBanner('error', error.message);
+      }
+      return;
+    }
+
     if (action === 'family-select') {
       if (!this.familyLesson.selectFamily(Number(event.target.value))) return;
       this.audio.stop();
@@ -913,8 +957,20 @@ class FidelatApp {
         return;
       }
 
+      if (action === 'family-test-play') {
+        await this.requireAudio(() => this.familyTest.replayPrompt());
+        this.setBanner('info', 'Prompt played. Choose the matching letter.');
+        return;
+      }
+
+      if (action === 'family-test-guess') {
+        const result = await this.familyTest.submitGuess(button.dataset.symbol);
+        await this.handleFamilyTestResult(result);
+        return;
+      }
+
       if (action === 'reset-progress') {
-        const shouldReset = window.confirm('Reset all learning progress in Learn, Test 1, Test 2, and More for this learner on this device? This gives the next learner a fresh start and cannot be undone.');
+        const shouldReset = window.confirm('Reset all learning progress in Learn, Test 1, Test 2, Test 3, and More for this learner on this device? This gives the next learner a fresh start and cannot be undone.');
         if (!shouldReset) return;
         const view = this.store.getProgress().activeView;
         this.audio.stop();
@@ -987,6 +1043,24 @@ class FidelatApp {
     this.setBanner(result.ok ? 'success' : 'info', result.message || 'Challenge updated.');
   }
 
+  async handleFamilyTestResult(result) {
+    if (!result) return;
+    if (result.status === 'continue') {
+      await this.requireAudio(() => this.familyTest.startRound(true));
+      this.setBanner('success', result.message);
+      return;
+    }
+    if (result.status === 'wrong') {
+      this.setBanner('error', result.message);
+      return;
+    }
+    if (result.status === 'prompt-started') {
+      this.setBanner('info', result.message);
+      return;
+    }
+    this.setBanner(result.ok ? 'success' : 'info', result.message || 'Test updated.');
+  }
+
   async requireAudio(task) {
     if (!this.audioReady) {
       throw new Error('Audio is not ready yet. Check sounds.json and the audio files first.');
@@ -1026,10 +1100,10 @@ class FidelatApp {
     const adminActive = adminRoute && this.store.isAdminAuthenticated();
     const activeProfile = adminRoute ? null : this.store.getActiveProfile();
     const activeView = this.store.getProgress().activeView;
-    const items = [
-      ['explorer', 'Learn'],
-      ['dragdrop', 'Test 1'],
-      ['challenge', 'Test 2']
+    const testItems = [
+      ['familyTest', 'Test 1'],
+      ['dragdrop', 'Test 2'],
+      ['challenge', 'Test 3']
     ];
 
     const navigation = adminRoute
@@ -1041,9 +1115,15 @@ class FidelatApp {
       `
       : `
         <nav class='main-menu' aria-label='Main menu'>
-          ${items.map(([view, label]) => `
-            <a class='menu-btn ${activeView === view ? 'is-active' : ''}' href='#${SECTION_HASHES[view]}' data-action='navigate' data-view='${view}' ${activeView === view ? "aria-current='page'" : ''}>${label}</a>
-          `).join('')}
+          <a class='menu-btn ${activeView === 'explorer' ? 'is-active' : ''}' href='#${SECTION_HASHES.explorer}' data-action='navigate' data-view='explorer' ${activeView === 'explorer' ? "aria-current='page'" : ''}>Learn</a>
+          <details class='test-menu'>
+            <summary class='menu-btn ${testItems.some(([view]) => activeView === view) ? 'is-active' : ''}'>Test</summary>
+            <div class='test-menu-panel'>
+              ${testItems.map(([view, label]) => `
+                <a class='test-menu-link ${activeView === view ? 'is-active' : ''}' href='#${SECTION_HASHES[view]}' data-action='navigate' data-view='${view}' ${activeView === view ? "aria-current='page'" : ''}>${label}</a>
+              `).join('')}
+            </div>
+          </details>
           <a class='menu-btn desktop-menu-item ${activeView === 'additionalLetters' ? 'is-active' : ''}' href='#${SECTION_HASHES.additionalLetters}' data-action='navigate' data-view='additionalLetters' ${activeView === 'additionalLetters' ? "aria-current='page'" : ''}>More</a>
           <a class='menu-btn desktop-menu-item ${activeView === 'home' ? 'is-active' : ''}' href='#${SECTION_HASHES.home}' data-action='navigate' data-view='home' ${activeView === 'home' ? "aria-current='page'" : ''}>Help</a>
           <details class='mobile-more-menu'>
@@ -1353,7 +1433,7 @@ class FidelatApp {
                 <p class='activity-copy'>${this.store.getText('home.dragdropCopy', {}, activeProfile)}</p>
                 ${this.renderEnglishSupport('home.dragdropCopy', {}, activeProfile)}
                 <div class='activity-actions'>
-                  <button class='primary-btn' type='button' data-action='navigate' data-view='dragdrop'>Open Test 1</button>
+                  <button class='primary-btn' type='button' data-action='navigate' data-view='dragdrop'>Open Test 2</button>
                 </div>
               </article>
               <article class='activity-card'>
@@ -1362,7 +1442,14 @@ class FidelatApp {
                 <p class='activity-copy'>${this.store.getText('home.challengeCopy', {}, activeProfile)}</p>
                 ${this.renderEnglishSupport('home.challengeCopy', {}, activeProfile)}
                 <div class='activity-actions'>
-                  <button class='primary-btn' type='button' data-action='navigate' data-view='challenge'>Open Test 2</button>
+                  <button class='primary-btn' type='button' data-action='navigate' data-view='challenge'>Open Test 3</button>
+                </div>
+              </article>
+              <article class='activity-card'>
+                <h3 class='activity-title'>${this.store.getText('familyTest.title', {}, activeProfile)}</h3>
+                <p class='activity-copy'>${this.store.getText('familyTest.intro', {}, activeProfile)}</p>
+                <div class='activity-actions'>
+                  <button class='primary-btn' type='button' data-action='navigate' data-view='familyTest'>Open Test 1</button>
                 </div>
               </article>
               <article class='activity-card'>
@@ -1389,11 +1476,11 @@ class FidelatApp {
               </div>
               <div class='metric'>
                 <div class='metric-value'>${this.store.getAccuracy()}%</div>
-                <div class='metric-label'>Test 2 accuracy</div>
+                <div class='metric-label'>Test 3 accuracy</div>
               </div>
               <div class='metric'>
                 <div class='metric-value'>${dragdropCompleted}</div>
-                <div class='metric-label'>Test 1 rows solved</div>
+                <div class='metric-label'>Test 2 rows solved</div>
               </div>
               <div class='metric'>
                 <div class='metric-value'>${this.store.getUnlockedCount()}/${VARIANT_NAMES.length}</div>
@@ -1491,7 +1578,7 @@ class FidelatApp {
         <p class='panel-copy'>Edit the sections below in the same order as the learner menu. Saving preserves the wording in every section, including optional female and male versions. Changes are saved in this browser; they are not published to other devices by a GitHub push.</p>
         <details class='admin-site-guide'>
           <summary>Current site features and sharing</summary>
-          <p class='panel-copy'>Learn has seven variants and two parts. Test 1 has two daily practice parts and plays each correctly placed letter. Test 2 lets learners choose any variant. More offers extra letter sets.</p>
+          <p class='panel-copy'>Learn has seven variants and two parts. Test 1 checks a selected family range, Test 2 practices letter order, and Test 3 listens and matches letters. More offers extra letter sets.</p>
           <p class='panel-copy'>To share practice, open the learner section, choose the part, variant, or set, then copy the address bar. Reset Progress is available in every learner section and clears all learning progress for the current profile, while keeping admin text and the selected color.</p>
         </details>
         <form class='auth-form' data-action='admin-copy-form'>
@@ -1638,6 +1725,7 @@ class FidelatApp {
     if (activeView === 'explorer' && activeProfile) return this.familyLesson.render();
     if (activeView === 'dragdrop' && activeProfile) return this.dragdrop.render();
     if (activeView === 'challenge' && activeProfile) return this.challenge.render(this.audioReady);
+    if (activeView === 'familyTest' && activeProfile) return this.familyTest.render(this.audioReady);
     if (activeView === 'additionalLetters' && activeProfile) return this.additionalLetters.render();
     return this.renderHome();
   }

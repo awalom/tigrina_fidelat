@@ -1,11 +1,25 @@
 import { VARIANT_NAMES, PRIMARY_ROWS, SECONDARY_ROWS, ADDITIONAL_LETTER_GROUPS } from '../data/fidelat-data.js';
 
-export const SECTION_HASHES = Object.freeze({ home: 'help', explorer: 'learn', dragdrop: 'test1', challenge: 'test2', additionalLetters: 'more' });
+export const SECTION_HASHES = Object.freeze({ home: 'help', explorer: 'learn', familyTest: 'test1', dragdrop: 'test2', challenge: 'test3', additionalLetters: 'more' });
 
 export function parsePracticeRoute(hash) {
   let parts;
   try { parts = decodeURIComponent(hash.replace(/^#\/?/, '')).replace(/\/$/, '').split('/'); }
   catch { return null; }
+  if (parts[0] === 'test1' && parts[1] === 'part' && parts.length === 3 && /^[12]$/.test(parts[2])) {
+    return { view: 'dragdrop', part: Number(parts[2]) };
+  }
+  if (parts[0] === 'test1' && parts[1] === 'set' && [3, 5].includes(parts.length) && /^[12]$/.test(parts[2])) {
+    const part = Number(parts[2]);
+    const rowIndex = parts.length === 3 ? 0 : Number(parts[4]) - 1;
+    const rows = part === 1 ? PRIMARY_ROWS : SECONDARY_ROWS;
+    if (parts.length === 5 && (parts[3] !== 'family' || !/^[1-9]\d*$/.test(parts[4]))) return null;
+    return Number.isInteger(rowIndex) && rows[rowIndex] ? { view: 'dragdrop', part, rowIndex } : null;
+  }
+  if (parts[0] === 'test2' && parts[1] === 'part' && parts.length === 4 && /^[12]$/.test(parts[2])) {
+    const variantIndex = VARIANT_NAMES.indexOf(parts[3]);
+    return variantIndex < 0 ? null : { view: 'challenge', part: Number(parts[2]), variantIndex };
+  }
   if (parts.length === 1 && parts[0] === 'home') return { view: 'home' }; // Existing dashboard bookmarks open Help.
   const view = Object.keys(SECTION_HASHES).find(key => SECTION_HASHES[key] === parts[0]);
   if (!view) return null;
@@ -30,8 +44,9 @@ export function parsePracticeRoute(hash) {
 }
 
 export function practiceHash(view, state) {
+  if (view === 'familyTest') return `#/${SECTION_HASHES[view]}`;
   if (view === 'explorer' || view === 'challenge') return `#/${SECTION_HASHES[view]}/part/${state.part}/${VARIANT_NAMES[state.variantIndex]}`;
-  if (view === 'dragdrop') return `#/test1/part/${state.part}`;
+  if (view === 'dragdrop') return `#/${SECTION_HASHES[view]}/part/${state.part}`;
   if (view === 'additionalLetters') return `#/more/set/${state.groupId}/${state.tab === 'dragdrop' ? 'test' : 'learn'}`;
   return '#help';
 }

@@ -6,8 +6,8 @@ import {
   isVariantComplete,
   VARIANT_NAMES
 } from '../data/fidelat-data.js';
-import { COPY_SECTIONS, mergeCopyWithDefaults, resolveCopy } from '../services/content-service.js?v=test2-1';
-import { createDefaultProgressState } from '../services/storage-service.js?v=test2-3';
+import { COPY_SECTIONS, mergeCopyWithDefaults, resolveCopy } from '../services/content-service.js?v=test-menu-1';
+import { createDefaultProgressState } from '../services/storage-service.js?v=test-menu-1';
 
 export class ProgressStore {
   constructor(storage) {
@@ -185,6 +185,14 @@ export class ProgressStore {
   updateChallenge(patch) {
     this.state.progress.challenge = {
       ...this.state.progress.challenge,
+      ...patch
+    };
+    this.save();
+  }
+
+  updateFamilyTest(patch) {
+    this.state.progress.familyTest = {
+      ...this.state.progress.familyTest,
       ...patch
     };
     this.save();

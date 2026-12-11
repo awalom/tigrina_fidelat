@@ -143,7 +143,7 @@ const COPY_CATALOG = [
         key: 'help.gettingStarted',
         label: 'Getting started',
         help: 'Simple guidance at the top of Help. Line breaks are preserved.',
-        defaultText: 'Start in Learn: choose a variant and tap a letter to hear it. Listen and repeat as often as you like.\nTry Test 1: choose Part 1 or Part 2 and put each letter in its place. Tap a letter and then a spot, or drag it. A correct answer plays the sound.\nTry Test 2: choose any variant, listen, and tap the matching letter. Use the repeat button to hear it again.\nOpen More to practice extra letters. You can return to Learn at any time.'
+        defaultText: 'Start in Learn: choose a family and tap a letter to hear it. Listen and repeat as often as you like.\nTry Test 1: choose the last family to include, then listen and identify letters from families 1 through that family.\nTry Test 2: choose Part 1 or Part 2 and put each letter in its place. Tap a letter and then a spot, or drag it. A correct answer plays the sound.\nTry Test 3: choose any variant, listen, and tap the matching letter. Use the repeat button to hear it again.\nOpen More to practice extra letters. You can return to Learn at any time.'
       }),
       learnerField({
         key: 'help.adults',
@@ -169,7 +169,7 @@ const COPY_CATALOG = [
         key: 'home.welcomeBody',
         label: 'Welcome description',
         help: 'A longer explanation on the learner Help page. You can use {name} and {learnerType}.',
-        defaultText: 'Begin with Learn, practice letter order in Test 1, then listen and match in Test 2. Explore additional letters in More.',
+        defaultText: 'Begin with Learn, use Test 1 to practice families up to your selected range, Test 2 to arrange letter families, and Test 3 to listen and match. Explore additional letters in More.',
         femaleText: '',
         maleText: ''
       }),
@@ -189,7 +189,7 @@ const COPY_CATALOG = [
         key: 'home.dragdropTitle',
         label: 'Drag and drop card title',
         help: 'Title shown above the Drag and Drop activity card on the Help page.',
-        defaultText: 'Test 1'
+        defaultText: 'Test 2'
       }),
       learnerField({
         key: 'home.dragdropCopy',
@@ -201,7 +201,7 @@ const COPY_CATALOG = [
         key: 'home.challengeTitle',
         label: 'Challenge card title',
         help: 'Title shown above the Challenge activity card on the Help page.',
-        defaultText: 'Test 2'
+        defaultText: 'Test 3'
       }),
       learnerField({
         key: 'home.challengeCopy',
@@ -297,13 +297,32 @@ const COPY_CATALOG = [
   {
     id: 'test1',
     title: 'Test 1',
+    description: 'Choose a final family and test the ordered family range from the beginning through that family.',
+    fields: [
+      learnerField({
+        key: 'familyTest.title',
+        label: 'Family range test title',
+        help: 'Main title for Test 1.',
+        defaultText: 'Test 1: Family Range'
+      }),
+      learnerField({
+        key: 'familyTest.intro',
+        label: 'Family range test introduction',
+        help: 'Shown above the family cutoff selector.',
+        defaultText: 'Choose a family to test all ordered families from 1 through that family.'
+      })
+    ]
+  },
+  {
+    id: 'test2',
+    title: 'Test 2',
     description: 'Two daily practice parts, beginning with ሀ. Arrange the seven variants; correct placements play their sounds.',
     fields: [
       learnerField({
         key: 'dragdrop.title',
         label: 'Drag and drop title',
         help: 'Main title for the drag and drop page.',
-        defaultText: 'Drag And Drop Studio'
+        defaultText: 'Test 2: Drag and Drop'
       }),
       learnerField({
         key: 'dragdrop.intro',
@@ -373,15 +392,15 @@ const COPY_CATALOG = [
     ]
   },
   {
-    id: 'test2',
-    title: 'Test 2',
+    id: 'test3',
+    title: 'Test 3',
     description: 'Listen and match. All seven variants are available from the dropdown, with two parts per variant.',
     fields: [
       learnerField({
         key: 'challenge.title',
         label: 'Challenge title',
         help: 'Main title for the challenge page.',
-        defaultText: 'Listen And Match'
+        defaultText: 'Test 3: Listen and Match'
       }),
       learnerField({
         key: 'challenge.intro',
@@ -494,11 +513,11 @@ const COPY_CATALOG = [
 ];
 
 // Keep field keys stable so reorganizing the editor preserves saved manual wording.
-const SECTION_ORDER = ['learn', 'test1', 'test2', 'more', 'home', 'navigation', 'labels', 'admin', 'auth', 'system'];
+const SECTION_ORDER = ['learn', 'test1', 'test2', 'test3', 'more', 'home', 'navigation', 'labels', 'admin', 'auth', 'system'];
 function currentActivityNames(text) {
   return text.replace(/Explorer|explorer/g, 'Learn')
-    .replace(/Drag and drop|drag and drop/g, 'Test 1')
-    .replace(/Challenge|challenge/g, 'Test 2');
+    .replace(/Drag and drop|drag and drop/g, 'Test 2')
+    .replace(/Challenge|challenge/g, 'Test 3');
 }
 export const COPY_SECTIONS = SECTION_ORDER.map(id => {
   const section = COPY_CATALOG.find(section => section.id === id);
