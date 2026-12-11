@@ -134,12 +134,14 @@ export class FamilyLessonFeature {
       return { ok: false, status: 'invalid' };
     }
     if (this.family[slotIndex] === '-') return { ok: false, status: 'invalid' };
-    if (this.orderPlaced[slotIndex] || this.orderPlaced.includes(symbol)) return { ok: false, status: 'occupied' };
+    if (this.orderPlaced.includes(symbol)) return { ok: false, status: 'occupied' };
     if (symbol !== this.family[slotIndex]) {
-      this.orderSelected = symbol;
+      this.orderPlaced = this.family.map(letter => letter === '-' ? '-' : null);
+      this.orderSelected = null;
       this.orderResult = 'wrong';
-      return { ok: false, status: 'wrong-slot', message: `${symbol} does not belong in position ${slotIndex + 1}. Try another place.` };
+      return { ok: false, status: 'wrong-slot', message: `${symbol} does not belong in position ${slotIndex + 1}. Start again.` };
     }
+    if (this.orderPlaced[slotIndex]) return { ok: false, status: 'occupied' };
     this.orderPlaced[slotIndex] = symbol;
     this.orderSelected = null;
     await this.audio.playSymbol(symbol);
@@ -310,7 +312,7 @@ export class FamilyLessonFeature {
             </h3>
               <p class='helper-copy exercise-feedback ${this.orderingComplete ? 'is-complete' : this.orderResult === 'wrong' ? 'is-incorrect' : ''}' role='status' aria-live='polite'>${
                 this.orderingComplete ? `${lessonIcon('check')}Alphabet ordering complete!`
-                : this.orderResult === 'wrong' ? '<span class="exercise-error-icon" aria-hidden="true">✕</span> That letter belongs somewhere else. Try again.'
+                : this.orderResult === 'wrong' ? '<span class="exercise-error-icon" aria-hidden="true">✕</span> That letter belongs somewhere else. Start again.'
                 : this.orderResult === 'correct' ? 'Correct! Place the next letter.' : 'Place the letters in order.'}</p>
               <div class='drop-grid' role='group' aria-label='Letter order'>
                 ${family.map((symbol, index) => symbol === '-' ? `

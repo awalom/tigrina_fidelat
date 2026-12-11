@@ -295,6 +295,31 @@ test('ordering reports audio playback failures without hiding them', async () =>
   assert.equal(lesson.orderingComplete, false);
 });
 
+test('a wrong ordering placement returns all letters to the bank', async () => {
+  for (const family of ['በ', 'ቈ']) {
+    const lesson = await listeningDone(familyIndexFor(family));
+    const originalBank = [...lesson.orderBank];
+    const firstIndex = lesson.family.findIndex(symbol => symbol !== '-');
+    const nextIndex = lesson.family.findIndex((symbol, index) => index > firstIndex && symbol !== '-');
+    const wrongSymbol = lesson.playableFamily[2];
+    await lesson.placeOrderSymbol(lesson.family[firstIndex], firstIndex);
+    assert.equal(lesson.selectOrderSymbol(wrongSymbol), true);
+
+    const result = await lesson.placeOrderSymbol(wrongSymbol, nextIndex);
+    assert.equal(result.status, 'wrong-slot');
+    assert.deepEqual(lesson.orderPlaced, lesson.family.map(symbol => symbol === '-' ? '-' : null));
+    assert.deepEqual(lesson.orderBank, originalBank);
+    assert.equal(lesson.orderSelected, null);
+    assert.equal(lesson.orderingComplete, false);
+    assert.match(lesson.render(), /Start again\./);
+    assert.equal((lesson.render().match(/data-action='family-order-bank'/g) || []).length, lesson.playableFamily.length);
+
+    await lesson.placeOrderSymbol(lesson.family[firstIndex], firstIndex);
+    assert.equal((await lesson.placeOrderSymbol(wrongSymbol, firstIndex)).status, 'wrong-slot');
+    assert.deepEqual(lesson.orderPlaced, lesson.family.map(symbol => symbol === '-' ? '-' : null));
+  }
+});
+
 test('navigation and listening repeat preserve ordering; family changes reset the lesson', async () => {
   const lesson = await listeningDone(familyIndexFor('በ'));
   assert.equal(lesson.selectOrderSymbol('ሀ'), false);
